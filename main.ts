@@ -1,4 +1,4 @@
-// Whitespace squeezer: fastest Node 22 normalizer.
+// Whitespace squeezer: fastest Node 22 normalizer, byte-exact.
 //
 // A blank is a space (byte 32) or a tab (byte 9) and nothing else; a
 // line ends at an LF (byte 10) and nowhere else. Every maximal run of
