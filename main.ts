@@ -59,7 +59,10 @@ const LF_SPACE: Buffer = Buffer.from([LF, SPACE]);
 // Squeeze buf starting at read cursor r, writing at w (w <= r), and
 // return the final write cursor. The bytes before w are already the
 // normalized output for everything before r; r sits on a word byte,
-// an LF, or the end of the buffer, never inside a blank run.
+// an LF, or the end of the buffer, never inside a blank run. That
+// entry invariant is what lets squeezeStretch hand over mid-file:
+// this engine never has to reconstruct state inside a blank run,
+// only whether the current line already holds text.
 function squeezeInner(buf: Buffer, w: number, r: number): number {
   const n: number = buf.length;
   // Whether the current line already holds text. Derived from the
@@ -259,7 +262,10 @@ function main(): void {
   // takes the stretch engine; a dirty head goes straight to the
   // per-word loop. The probe scans are bounded to the head, so they
   // stay cheap on dirty files where a pattern may be absent for a
-  // long way.
+  // long way. The choice is only a speed heuristic: both engines
+  // implement the same squeeze rule, and the stretch engine can
+  // still fall back to the per-word loop if the file turns dirty
+  // past the head, so a misleading head costs time, never output.
   const head: Buffer = buf.subarray(0, Math.min(buf.length, 524288));
   const cleanHead: boolean =
     head.indexOf(TAB) === -1 &&
