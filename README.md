@@ -12,13 +12,15 @@ vertical tab, form feed, Unicode spaces, a byte-order mark, accented,
 Cyrillic, Chinese and emoji text -- stays exactly as it is.
 
 The transform only shrinks its input, so it runs in place in the
-buffer that was read, with no second allocation. A probe of the first
-512 KiB picks the engine: files that are already almost clean are
-copied stretch by stretch between the few places that need fixing,
-found with native `Buffer.indexOf` scans, while dirty files take a
-per-word loop whose hot path copies a whole word per iteration. If a
-clean-headed file turns dirty later, the stretch engine hands the
-rest to the per-word loop.
+buffer that was read, with no second allocation. It works in two
+phases over a `Uint8Array` view. While the prefix is already
+normalized, the output equals the input, so the first phase only
+scans, word by word, and stops at the first byte that would change.
+From there a speculative inner-word loop takes over: words are copied
+in a tight inner loop, a blank run after line content writes its
+single space immediately and skips the rest of the run, and if the
+line then ends that space is taken back, so content never needs a
+"space owed" check.
 
 The program reads the one file in the input directory (`/input`, or
 `MAKEFUN_INPUT_DIR` when set) and writes the answer to the output
