@@ -71,7 +71,10 @@ while (r < n) {
   if (c === 32 || c === 9) {
     if (lineContent && a[w - 1] !== 32) a[w++] = 32;
     r++;
-    while (r < n && (a[r] === 32 || a[r] === 9)) r++;
+    if (r < n && (a[r] === 32 || a[r] === 9)) {
+      r++;
+      while (r < n && (a[r] === 32 || a[r] === 9)) r++;
+    }
   } else if (c === 10) {
     if (w > 0 && a[w - 1] === 32) w--;
     a[w++] = 10;
