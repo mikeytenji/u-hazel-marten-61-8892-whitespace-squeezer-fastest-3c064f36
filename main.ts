@@ -39,17 +39,17 @@ while (r < n) {
   if (r > start) lineContent = 1;
   if (r >= n) break;
   const c = a[r];
-  if (c === 10) {
-    r++;
-    lineContent = 0;
-    continue;
-  }
   if (c === 32 && lineContent && r + 1 < n) {
     const d = a[r + 1];
     if (d !== 32 && d !== 9 && d !== 10) {
       r++;
       continue;
     }
+  }
+  if (c === 10) {
+    r++;
+    lineContent = 0;
+    continue;
   }
   break;
 }
